@@ -1,0 +1,736 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Career Materials Studio</title>
+  <style>
+    :root {
+      --bg: #f4efe7;
+      --panel: #fffdf8;
+      --ink: #1f2937;
+      --muted: #6b7280;
+      --line: #e5ddd0;
+      --accent: #0f766e;
+      --accent-2: #b45309;
+      --danger: #b91c1c;
+      --chip: #efe7d8;
+      --tab: #f6f0e4;
+      --notice: #f3f7f5;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top left, rgba(15, 118, 110, 0.12), transparent 30%),
+        radial-gradient(circle at bottom right, rgba(180, 83, 9, 0.12), transparent 28%),
+        var(--bg);
+    }
+    .page { max-width: 1240px; margin: 0 auto; padding: 28px 20px 48px; }
+    .hero, .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      box-shadow: 0 10px 30px rgba(31, 41, 55, 0.05);
+    }
+    .hero { padding: 24px; margin-bottom: 20px; }
+    .hero h1 { font-size: 42px; margin: 0 0 8px; }
+    .hero p { margin: 0; color: var(--muted); line-height: 1.6; max-width: 960px; }
+    .topbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 18px; }
+    .topbar select {
+      width: 240px;
+      font-family: Consolas, monospace;
+      font-size: 14px;
+      border: 1px solid #d9d1c3;
+      border-radius: 14px;
+      padding: 12px 14px;
+      background: #fff;
+    }
+    .toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: var(--chip);
+      font-size: 14px;
+    }
+    .toggle input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: var(--chip);
+      font-size: 14px;
+    }
+    .notice {
+      margin-top: 14px;
+      padding: 12px 16px;
+      border-radius: 16px;
+      background: var(--notice);
+      border: 1px solid var(--line);
+      color: var(--muted);
+      line-height: 1.5;
+      min-height: 48px;
+    }
+    .notice.busy {
+      color: var(--ink);
+      background: #fff7ed;
+      border-color: #f0c69a;
+    }
+    .progress {
+      margin-top: 10px;
+      height: 8px;
+      width: 100%;
+      background: #ece4d6;
+      border-radius: 999px;
+      overflow: hidden;
+      display: none;
+    }
+    .progress.active { display: block; }
+    .progress-bar {
+      height: 100%;
+      width: 35%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      animation: progress-slide 1.2s infinite ease-in-out;
+    }
+    @keyframes progress-slide {
+      0% { transform: translateX(-120%); }
+      100% { transform: translateX(320%); }
+    }
+    .tabs { display: flex; gap: 12px; margin: 18px 0 20px; }
+    .tab {
+      flex: 1;
+      background: var(--tab);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 18px 20px;
+      cursor: pointer;
+    }
+    .tab.active {
+      border-color: var(--accent);
+      box-shadow: inset 0 0 0 1px var(--accent);
+      background: #fff;
+    }
+    .tab h2 { margin: 0 0 8px; font-size: 30px; }
+    .tab p, .tab small { margin: 0; color: var(--muted); line-height: 1.5; }
+    .tab small { display: block; margin-top: 8px; }
+    .panel { padding: 20px; margin-bottom: 18px; }
+    .panel h3 { margin: 0 0 8px; font-size: 24px; }
+    .panel p { margin: 0 0 14px; color: var(--muted); line-height: 1.6; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .full { grid-column: 1 / -1; }
+    textarea, pre, input[type="file"] {
+      width: 100%;
+      font-family: Consolas, monospace;
+      font-size: 14px;
+      border: 1px solid #d9d1c3;
+      border-radius: 14px;
+      padding: 14px;
+      background: #fff;
+    }
+    textarea { min-height: 220px; resize: vertical; line-height: 1.6; }
+    pre { min-height: 170px; white-space: pre-wrap; word-break: break-word; margin: 0; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    button, a.button {
+      border: none;
+      border-radius: 999px;
+      padding: 10px 16px;
+      font-size: 14px;
+      cursor: pointer;
+      background: var(--accent);
+      color: white;
+      text-decoration: none;
+    }
+    button.secondary, a.secondary { background: var(--accent-2); }
+    button.ghost, a.ghost { background: #475569; }
+    button.danger { background: var(--danger); }
+    button:disabled {
+      cursor: wait;
+      opacity: 0.65;
+    }
+    .auto-save {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .inline-status {
+      margin-top: 12px;
+      min-height: 22px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .inline-status.busy {
+      color: var(--accent-2);
+    }
+    .inline-status.error {
+      color: var(--danger);
+    }
+    .file-list { display: grid; gap: 10px; margin-top: 12px; }
+    .file-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+    .file-item strong { font-size: 17px; }
+    .empty {
+      padding: 16px;
+      border: 1px dashed var(--line);
+      border-radius: 14px;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.7);
+    }
+    .hidden { display: none; }
+    @media (max-width: 900px) {
+      .tabs, .grid { grid-template-columns: 1fr; display: grid; }
+      .hero h1 { font-size: 34px; }
+      .topbar select { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <section class="hero">
+      <h1>AI Career Materials Studio</h1>
+      <p>如果你需要先把多份中英文简历、项目说明整合成一份统一的职业资产，请先用 Base。若你只是想快速针对某个 JD 生成投递版简历，可以直接去 Tailor。</p>
+      <div class="topbar">
+        <label for="targetLanguage">输出语言</label>
+        <select id="targetLanguage" onchange="applyModeSettings()">
+          <option value="auto">自动</option>
+          <option value="zh">中文</option>
+          <option value="en">English</option>
+          <option value="mixed">中英混合</option>
+        </select>
+        <span id="resolvedLanguage" class="chip">当前：自动</span>
+        <span id="aiBanner" class="chip">当前状态：未检测到可用 AI 配置</span>
+        <label class="toggle" for="useAiToggle">
+          <input type="checkbox" id="useAiToggle" onchange="toggleAiUsage()" />
+          <span>使用 AI</span>
+        </label>
+      </div>
+      <div id="notice" class="notice">准备就绪。编辑说明时会自动保存在当前会话，不会上传到云端长期存储。</div>
+      <div id="progress" class="progress"><div class="progress-bar"></div></div>
+    </section>
+
+    <div class="tabs">
+      <div id="baseTab" class="tab active" onclick="switchPage('base')">
+        <h2>Base</h2>
+        <p>先整合职业材料，生成一份尽量完整、可复用的 base profile。</p>
+        <small>如果你只是想快速改一版投递简历，可以直接跳去 Tailor。</small>
+      </div>
+      <div id="tailorTab" class="tab" onclick="switchPage('tailor')">
+        <h2>Tailor</h2>
+        <p>直接基于现有简历、base profile 或补充说明生成定制版 CV。</p>
+        <small>支持上传 CV，也支持直接粘贴整合版内容。</small>
+      </div>
+    </div>
+
+    <section id="basePage">
+      <div class="grid">
+        <section class="panel">
+          <h3>1. 上传职业材料</h3>
+          <p>支持 PDF、DOCX、TXT。系统会按语言分流，并尽量把重复内容融合成一份更完整的 base profile。</p>
+          <input type="file" id="files" multiple accept=".pdf,.docx,.txt" />
+          <div class="actions">
+            <button onclick="uploadFiles()">上传文件</button>
+            <button class="ghost" onclick="refreshSession()">刷新会话</button>
+            <button class="danger" onclick="clearSession()">清空会话</button>
+          </div>
+          <div id="fileList" class="file-list"></div>
+        </section>
+
+        <section class="panel">
+          <h3>2. Base 补充说明</h3>
+          <p>这里写你希望系统额外保留或补充的内容，比如遗漏项目、个人亮点、语气偏好。这里会自动保存到当前会话。
+            如若没有需补充的部分，可直接点击下方的“生成”，结果将会显示在第三部分。</p>
+          <textarea id="baseNotes" placeholder="补充 base profile 所需的自然语言说明..."></textarea>
+          <div class="actions">
+            <button class="secondary" onclick="generateBaseProfile()">生成 Base Profile</button>
+          </div>
+          <div id="baseActionStatus" class="inline-status"></div>
+          <div id="baseNotesHint" class="auto-save">自动保存：未修改</div>
+        </section>
+
+        <section class="panel full">
+          <h3>3. Base Profile</h3>
+          <p>结果会按语言分开显示。默认跟随材料语言；如果材料是双语或中英混合，会自动生成中文版和英文版两份。导出前不需要手动保存。</p>
+          <div class="grid">
+            <div>
+              <p><strong>中文版</strong></p>
+              <textarea id="baseProfileBoxZh" placeholder="如果检测到中文材料，这里会生成中文版 base profile..."></textarea>
+              <div class="actions">
+                <button class="ghost" onclick="copyBaseToTailor('zh')">传送中文到 Tailor</button>
+                <a class="button secondary" href="#" onclick="exportBaseDocx(event, 'zh')">导出中文 Word</a>
+                <a class="button ghost" href="#" onclick="exportBaseText(event, 'zh')">导出中文文本</a>
+              </div>
+              <div id="baseProfileHintZh" class="auto-save">自动保存：未修改</div>
+            </div>
+            <div>
+              <p><strong>English Version</strong></p>
+              <textarea id="baseProfileBoxEn" placeholder="If English content is available, the English base profile will appear here..."></textarea>
+              <div class="actions">
+                <button class="ghost" onclick="copyBaseToTailor('en')">Send English to Tailor</button>
+                <a class="button secondary" href="#" onclick="exportBaseDocx(event, 'en')">Export English Word</a>
+                <a class="button ghost" href="#" onclick="exportBaseText(event, 'en')">Export English Text</a>
+              </div>
+              <div id="baseProfileHintEn" class="auto-save">自动保存：未修改</div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section id="tailorPage" class="hidden">
+      <div class="grid">
+        <section class="panel">
+          <h3>1. Tailor 输入材料</h3>
+          <p>你可以上传现有 CV，也可以直接把 base profile 或现成简历粘贴到右侧。文件只是当前会话内使用，不会长期存储。</p>
+          <input type="file" id="tailorFiles" multiple accept=".pdf,.docx,.txt" />
+          <div class="actions">
+            <button onclick="uploadTailorFiles()">上传到当前会话</button>
+            <button class="ghost" onclick="useBaseProfileForTailor()">使用当前 Base Profile</button>
+          </div>
+          <div id="tailorFileList" class="file-list"></div>
+        </section>
+
+        <section class="panel">
+          <h3>2. Tailor 文本输入</h3>
+          <p>这里可以直接粘贴现有简历、base profile，或者任何你想让系统优先参考的正文内容。这里也会自动保存。</p>
+          <textarea id="quickSourceText" placeholder="粘贴现有 CV 或 base profile..."></textarea>
+          <p style="margin-top: 14px;">补充说明</p>
+          <textarea id="tailorNotes" placeholder="补充本次 Tailor 的要求，比如重点强调某段经历、压缩长度、保留语气等..."></textarea>
+          <div id="tailorHint" class="auto-save">自动保存：未修改</div>
+        </section>
+
+        <section class="panel">
+          <h3>3. 目标 JD</h3>
+          <p>粘贴目标 JD 后直接生成定制 CV 即可。系统会在后台自动分析 JD，不再单独展示分析结果。</p>
+          <textarea id="jdBox" placeholder="粘贴目标 JD..."></textarea>
+          <div class="actions">
+            <button class="secondary" onclick="generateCV()">生成定制 CV</button>
+          </div>
+          <div id="tailorActionStatus" class="inline-status"></div>
+        </section>
+
+        <section class="panel">
+          <h3>4. 定制简历草稿</h3>
+          <p>这里显示最终定制结果。你可以继续修改，然后直接导出成 Word 或文本。</p>
+          <textarea id="cvBox" placeholder="先生成 CV 草稿..."></textarea>
+          <div class="actions">
+            <a class="button secondary" href="#" onclick="exportCvDocx(event)">导出 CV Word</a>
+            <a class="button ghost" href="#" onclick="exportCvText(event)">导出 CV 文本</a>
+          </div>
+        </section>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    let currentMode = 'build';
+    let busyCount = 0;
+    let saveTimers = {};
+    let stageTimer = null;
+
+    function setNotice(message, busy = false) {
+      const notice = document.getElementById('notice');
+      notice.textContent = message;
+      notice.classList.toggle('busy', busy);
+    }
+
+    function setInlineStatus(id, message = '', kind = '') {
+      const node = document.getElementById(id);
+      node.textContent = message;
+      node.classList.remove('busy', 'error');
+      if (kind) {
+        node.classList.add(kind);
+      }
+    }
+
+    function setBusy(isBusy, message = '处理中，请稍等...') {
+      busyCount = isBusy ? busyCount + 1 : Math.max(0, busyCount - 1);
+      const active = busyCount > 0;
+      document.getElementById('progress').classList.toggle('active', active);
+      document.querySelectorAll('button').forEach((button) => {
+        button.disabled = active;
+      });
+      if (active) {
+        setNotice(message, true);
+      }
+    }
+
+    function startStageMessages(targetId, messages) {
+      clearInterval(stageTimer);
+      let index = 0;
+      setInlineStatus(targetId, messages[0], 'busy');
+      stageTimer = setInterval(() => {
+        index = Math.min(index + 1, messages.length - 1);
+        setInlineStatus(targetId, messages[index], 'busy');
+      }, 1800);
+    }
+
+    function stopStageMessages() {
+      clearInterval(stageTimer);
+      stageTimer = null;
+    }
+
+    function humanizeResponse(data, fallback) {
+      if (!data) return fallback;
+      if (typeof data === 'string') return data;
+      const parts = [];
+      if (data.message) parts.push(data.message);
+      if (data.added_files && data.added_files.length) parts.push(`已加入：${data.added_files.join('，')}`);
+      if (data.errors && data.errors.length) parts.push(`有些文件未成功处理：${data.errors.join('；')}`);
+      if (data.resolved_target_language) parts.push(`当前输出语言：${data.resolved_target_language}`);
+      return parts.join(' ') || fallback;
+    }
+
+    async function postForm(url, fields, busyMessage) {
+      const formData = new FormData();
+      Object.entries(fields || {}).forEach(([key, value]) => formData.append(key, value));
+      setBusy(true, busyMessage);
+      try {
+        const response = await fetch(url, { method: 'POST', body: formData });
+        const contentType = response.headers.get('content-type') || '';
+        const data = contentType.includes('application/json')
+          ? await response.json()
+          : { success: false, message: await response.text() };
+        if (!response.ok) {
+          throw new Error(data.message || `HTTP ${response.status}`);
+        }
+        setNotice(humanizeResponse(data, '已完成。'));
+        return data;
+      } catch (error) {
+        setNotice(`请求失败：${error.message}`, false);
+        throw error;
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    async function toggleAiUsage() {
+      const checked = document.getElementById('useAiToggle').checked;
+      const data = await postForm('/set-ai-enabled', { use_ai: checked }, checked ? '正在切换到 AI 模式...' : '正在切换到本地模式...');
+      if (!data.ai_available && checked) {
+        document.getElementById('useAiToggle').checked = false;
+      }
+      await refreshSession();
+    }
+
+    async function syncBaseNotes(silent = true) {
+      const response = await fetch('/save-base-notes', {
+        method: 'POST',
+        body: (() => {
+          const formData = new FormData();
+          formData.append('notes', document.getElementById('baseNotes').value);
+          return formData;
+        })(),
+      });
+      const data = await response.json();
+      document.getElementById('baseNotesHint').textContent = '自动保存：已保存在当前会话';
+      if (!silent) setNotice(humanizeResponse(data, 'Base 说明已保存。'));
+      return data;
+    }
+
+    async function syncTailorInput(silent = true) {
+      const response = await fetch('/save-tailor-input', {
+        method: 'POST',
+        body: (() => {
+          const formData = new FormData();
+          formData.append('source_text', document.getElementById('quickSourceText').value);
+          formData.append('notes', document.getElementById('tailorNotes').value);
+          return formData;
+        })(),
+      });
+      const data = await response.json();
+      document.getElementById('tailorHint').textContent = '自动保存：已保存在当前会话';
+      if (!silent) setNotice(humanizeResponse(data, 'Tailor 输入已保存。'));
+      return data;
+    }
+
+    async function syncBaseProfile(language = 'zh', silent = true) {
+      const boxId = language === 'en' ? 'baseProfileBoxEn' : 'baseProfileBoxZh';
+      const hintId = language === 'en' ? 'baseProfileHintEn' : 'baseProfileHintZh';
+      const text = document.getElementById(boxId).value.trim();
+      if (!text) return null;
+      const response = await fetch('/save-base-profile', {
+        method: 'POST',
+        body: (() => {
+          const formData = new FormData();
+          formData.append('profile_text', text);
+          formData.append('profile_language', language);
+          return formData;
+        })(),
+      });
+      const data = await response.json();
+      if (data.base_profile_text) {
+        document.getElementById(boxId).value = data.base_profile_text;
+      }
+      document.getElementById(hintId).textContent = data.success
+        ? '自动保存：已保存在当前会话'
+        : '自动保存：文本格式暂时无法识别';
+      if (!silent) setNotice(humanizeResponse(data, 'Base Profile 已更新。'));
+      return data;
+    }
+
+    function debounceSave(key, callback, delay = 700) {
+      clearTimeout(saveTimers[key]);
+      saveTimers[key] = setTimeout(callback, delay);
+    }
+
+    function switchPage(page) {
+      currentMode = page === 'base' ? 'build' : 'quick';
+      document.getElementById('baseTab').classList.toggle('active', page === 'base');
+      document.getElementById('tailorTab').classList.toggle('active', page === 'tailor');
+      document.getElementById('basePage').classList.toggle('hidden', page !== 'base');
+      document.getElementById('tailorPage').classList.toggle('hidden', page !== 'tailor');
+      applyModeSettings();
+    }
+
+    async function applyModeSettings() {
+      const data = await postForm('/set-mode', {
+        mode: currentMode,
+        target_language: document.getElementById('targetLanguage').value,
+      }, '正在切换模式...');
+      document.getElementById('resolvedLanguage').textContent = `当前：${data.resolved_target_language}`;
+    }
+
+    async function uploadFiles() {
+      const fileInput = document.getElementById('files');
+      if (!fileInput.files.length) {
+        setNotice('请先选择至少一个文件。');
+        return;
+      }
+      const formData = new FormData();
+      for (const file of fileInput.files) formData.append('files', file);
+      setBusy(true, '正在上传并解析文件...');
+      try {
+        const response = await fetch('/upload', { method: 'POST', body: formData });
+        const data = await response.json();
+        setNotice(humanizeResponse(data, '文件已上传。'));
+        fileInput.value = '';
+        await refreshSession();
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    async function uploadTailorFiles() {
+      const fileInput = document.getElementById('tailorFiles');
+      if (!fileInput.files.length) {
+        setNotice('请先选择至少一个文件。');
+        return;
+      }
+      const formData = new FormData();
+      for (const file of fileInput.files) formData.append('files', file);
+      setBusy(true, '正在上传并解析 Tailor 材料...');
+      try {
+        const response = await fetch('/upload', { method: 'POST', body: formData });
+        const data = await response.json();
+        setNotice(humanizeResponse(data, '文件已上传。'));
+        fileInput.value = '';
+        await refreshSession();
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    async function useBaseProfileForTailor() {
+      const data = await postForm('/use-base-profile-for-tailor', {}, '正在把 Base Profile 传送到 Tailor...');
+      if (data.quick_source_text) {
+        document.getElementById('quickSourceText').value = data.quick_source_text;
+        document.getElementById('tailorHint').textContent = '自动保存：已同步当前 Base Profile';
+      }
+      await refreshSession();
+    }
+
+    async function copyBaseToTailor(language = 'zh') {
+      await syncBaseProfile(language, true);
+      const boxId = language === 'en' ? 'baseProfileBoxEn' : 'baseProfileBoxZh';
+      document.getElementById('quickSourceText').value = document.getElementById(boxId).value;
+      await syncTailorInput(true);
+      switchPage('tailor');
+      setNotice(`${language === 'en' ? 'English' : '中文'} Base Profile 已传送到 Tailor。`);
+    }
+
+    async function generateBaseProfile() {
+      startStageMessages('baseActionStatus', [
+        '正在读取上传材料...',
+        '正在清洗重复内容...',
+        '正在调用模型整合信息...',
+        '正在整理为可编辑正文...',
+      ]);
+      document.getElementById('baseProfileBoxZh').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      try {
+        await syncBaseNotes(true);
+        const data = await postForm('/generate-base-profile', {
+          target_language: document.getElementById('targetLanguage').value,
+        }, '正在整合职业材料并生成 Base Profile。DeepSeek 可能需要十几秒，请稍等...');
+        if (data.base_profile_text_zh || data.base_profile_text_en || data.base_profile_text) {
+          document.getElementById('baseProfileBoxZh').value = data.base_profile_text_zh || '';
+          document.getElementById('baseProfileBoxEn').value = data.base_profile_text_en || '';
+          document.getElementById('baseProfileHintZh').textContent = data.base_profile_text_zh ? '自动保存：当前结果已在会话中' : '自动保存：暂无中文版';
+          document.getElementById('baseProfileHintEn').textContent = data.base_profile_text_en ? '自动保存：当前结果已在会话中' : '自动保存：暂无英文版';
+          setInlineStatus('baseActionStatus', 'Base Profile 已生成。');
+        } else {
+          setInlineStatus('baseActionStatus', '本次没有拿到生成结果，请查看顶部提示。', 'error');
+        }
+        await refreshSession();
+      } catch (error) {
+        setInlineStatus('baseActionStatus', `生成失败：${error.message}`, 'error');
+      } finally {
+        stopStageMessages();
+      }
+    }
+
+    async function generateCV() {
+      startStageMessages('tailorActionStatus', [
+        '正在准备 Tailor 输入...',
+        '正在匹配 JD 与经历...',
+        '正在生成定制 CV...',
+        '正在整理最终文稿...',
+      ]);
+      document.getElementById('cvBox').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      try {
+        await syncTailorInput(true);
+        const data = await postForm('/generate-cv', {
+          mode: 'quick',
+          target_language: document.getElementById('targetLanguage').value,
+        }, '正在生成定制 CV。DeepSeek 可能需要一些时间，请先不要重复点击...');
+        if (data.cv_draft) {
+          document.getElementById('cvBox').value = data.cv_draft;
+          setInlineStatus('tailorActionStatus', '定制 CV 已生成。');
+        } else {
+          setInlineStatus('tailorActionStatus', '本次没有拿到 CV 结果，请查看顶部提示。', 'error');
+        }
+        await refreshSession();
+      } catch (error) {
+        setInlineStatus('tailorActionStatus', `CV 生成失败：${error.message}`, 'error');
+      } finally {
+        stopStageMessages();
+      }
+    }
+
+    async function removeFile(fileId) {
+      const data = await postForm(`/remove-file/${fileId}`, {}, '正在删除文件...');
+      setNotice(humanizeResponse(data, '文件已删除。'));
+      await refreshSession();
+    }
+
+    async function clearSession() {
+      const data = await postForm('/clear-session', {}, '正在清空当前会话...');
+      setNotice(humanizeResponse(data, '当前会话已清空。'));
+      await refreshSession();
+    }
+
+    async function exportBaseDocx(event, language) {
+      event.preventDefault();
+      await syncBaseProfile(language, true);
+      window.open(`/export/base-profile-docx?language=${language}`, '_blank');
+    }
+
+    async function exportBaseText(event, language) {
+      event.preventDefault();
+      await syncBaseProfile(language, true);
+      window.open(`/export/base-profile?language=${language}`, '_blank');
+    }
+
+    async function exportCvDocx(event) {
+      event.preventDefault();
+      window.open('/export/cv-docx', '_blank');
+    }
+
+    async function exportCvText(event) {
+      event.preventDefault();
+      window.open('/export/cv', '_blank');
+    }
+
+    async function refreshSession() {
+      const response = await fetch('/session');
+      const data = await response.json();
+      document.getElementById('targetLanguage').value = data.target_language || 'auto';
+      document.getElementById('resolvedLanguage').textContent = `当前：${data.resolved_target_language}`;
+      document.getElementById('useAiToggle').checked = Boolean(data.use_ai) && Boolean(data.ai_available);
+      document.getElementById('useAiToggle').disabled = !data.ai_available;
+      document.getElementById('aiBanner').textContent = data.ai_enabled
+        ? `当前状态：AI 已启用，供应商 ${data.ai_provider}，模型 ${data.openai_model}`
+        : (data.ai_available ? '当前状态：已切换到本地模式，不消耗 API' : '当前状态：未检测到可用 AI 配置');
+      document.getElementById('baseNotes').value = data.base_notes || '';
+      document.getElementById('tailorNotes').value = data.tailor_notes || '';
+      document.getElementById('quickSourceText').value = data.quick_source_text || '';
+      document.getElementById('baseProfileBoxZh').value = data.base_profile_text_zh || '';
+      document.getElementById('baseProfileBoxEn').value = data.base_profile_text_en || '';
+      document.getElementById('baseProfileHintZh').textContent = data.base_profile_text_zh ? '自动保存：当前会话里已有中文版' : '自动保存：暂无中文版';
+      document.getElementById('baseProfileHintEn').textContent = data.base_profile_text_en ? '自动保存：当前会话里已有英文版' : '自动保存：暂无英文版';
+      document.getElementById('jdBox').value = data.jd_text || '';
+      document.getElementById('cvBox').value = data.cv_draft || '';
+
+      const baseList = document.getElementById('fileList');
+      const tailorList = document.getElementById('tailorFileList');
+      baseList.innerHTML = '';
+      tailorList.innerHTML = '';
+
+      if (!data.files.length) {
+        const empty = "<div class='empty'>当前会话里还没有文件。</div>";
+        baseList.innerHTML = empty;
+        tailorList.innerHTML = empty;
+      } else {
+        data.files.forEach((file) => {
+          const html = `
+            <div class="file-item">
+              <div>
+                <strong>${file.name}</strong><br />
+                <small>${file.type}</small><br />
+                <span class="chip">${file.language_label}</span>
+              </div>
+              <button class="danger" onclick="removeFile('${file.id}')">删除</button>
+            </div>
+          `;
+          baseList.insertAdjacentHTML('beforeend', html);
+          tailorList.insertAdjacentHTML('beforeend', html);
+        });
+      }
+    }
+
+    document.getElementById('baseNotes').addEventListener('input', () => {
+      document.getElementById('baseNotesHint').textContent = '自动保存：正在记录修改...';
+      debounceSave('baseNotes', () => syncBaseNotes(true));
+    });
+
+    document.getElementById('tailorNotes').addEventListener('input', () => {
+      document.getElementById('tailorHint').textContent = '自动保存：正在记录修改...';
+      debounceSave('tailorNotes', () => syncTailorInput(true));
+    });
+
+    document.getElementById('quickSourceText').addEventListener('input', () => {
+      document.getElementById('tailorHint').textContent = '自动保存：正在记录修改...';
+      debounceSave('tailorSource', () => syncTailorInput(true));
+    });
+
+    document.getElementById('baseProfileBoxZh').addEventListener('input', () => {
+      document.getElementById('baseProfileHintZh').textContent = '自动保存：正在记录修改...';
+      debounceSave('baseProfileZh', () => syncBaseProfile('zh', true), 900);
+    });
+
+    document.getElementById('baseProfileBoxEn').addEventListener('input', () => {
+      document.getElementById('baseProfileHintEn').textContent = '自动保存：正在记录修改...';
+      debounceSave('baseProfileEn', () => syncBaseProfile('en', true), 900);
+    });
+
+    refreshSession();
+  </script>
+</body>
+</html>
